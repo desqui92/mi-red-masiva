@@ -464,7 +464,7 @@ button, input, select, textarea {
 /* ALMANAC VIEW */
 .almanac-layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1.45fr 1fr;
   gap: 20px;
   align-items: start;
 }
