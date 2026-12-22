@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kanso — Hábitos & Almanaque</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#050505" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="brand-title">KANSO <span class="badge-beta">BETA 0.1</span></div>
+          <div class="brand-date" id="todayLabel">—</div>
+        </div>
+      </div>
+
+      <nav class="view-tabs" role="tablist" aria-label="Vistas principales">
+        <button class="tab-btn active" data-view="grid" role="tab" aria-selected="true">Grilla</button>
+        <button class="tab-btn" data-view="calendar" role="tab" aria-selected="false">Almanaque</button>
+        <button class="tab-btn" data-view="stats" role="tab" aria-selected="false">Resumen</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnTheme" title="Cambiar tema (Oscuro / Claro)" aria-label="Cambiar tema">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+        </button>
+        <button class="icon-btn" id="btnBackup" title="Respaldo JSON / Opciones" aria-label="Respaldo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        </button>
+        <button class="primary-btn" id="btnNewHabit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Nuevo</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- VIEW 1: GRID (HabitKit style) -->
+      <section class="view-section active" id="view-grid">
+        <div class="subbar">
+          <div class="filter-pills" id="typeFilters">
+            <button class="pill active" data-filter="all">Todos</button>
+            <button class="pill" data-filter="good">Construir</button>
+            <button class="pill" data-filter="bad">Dejar</button>
+          </div>
+          <div class="today-progress" id="todaySummaryText">—</div>
+        </div>
+
+        <div class="habits-grid" id="habitsContainer"></div>
+
+        <div class="empty-state hidden" id="emptyState">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke-dasharray="2 2"/></svg>
+          </div>
+          <h3>Sin hábitos en esta vista</h3>
+          <p>Creá tu primer hábito bueno para construir o un mal hábito para frenar y seguí tu grilla día a día.</p>
+          <button class="primary-btn" id="btnEmptyNew">Crear primer hábito</button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ALMANAQUE (Combined Monthly Calendar + Day Panel) -->
+      <section class="view-section" id="view-calendar">
+        <div class="almanac-layout">
+          <div class="almanac-card">
+            <div class="almanac-header">
+              <div class="almanac-title-group">
+                <h2 id="almanacMonthTitle">—</h2>
+                <span class="almanac-sub" id="almanacMonthStats">—</span>
+              </div>
+              <div class="almanac-nav">
+                <button class="icon-btn" id="prevMonthBtn" aria-label="Mes anterior">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button class="ghost-btn" id="todayMonthBtn">Hoy</button>
+                <button class="icon-btn" id="nextMonthBtn" aria-label="Mes siguiente">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="weekday-row">
+              <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+            </div>
+            <div class="almanac-days" id="almanacGrid"></div>
+
+            <div class="almanac-legend">
+              <span><i class="dot good"></i> Hábito cumplido / Día limpio</span>
+              <span><i class="dot slip"></i> Recaída registrada</span>
+              <span><i class="dot note"></i> Tiene nota</span>
+            </div>
+          </div>
+
+          <aside class="day-panel" id="dayPanel">
+            <div class="day-panel-header">
+              <div>
+                <div class="day-panel-kicker">REGISTRO DEL DÍA</div>
+                <h3 id="selectedDayTitle">—</h3>
+              </div>
+            </div>
+            <div class="day-habits-list" id="dayHabitsList"></div>
+            <div class="day-journal-box">
+              <label for="dayJournalInput">Nota general del día</label>
+              <textarea id="dayJournalInput" rows="3" placeholder="Qué salió bien, qué te frenó o algún disparador para recordar..."></textarea>
+              <button class="ghost-btn full-width" id="saveDayJournalBtn">Guardar nota del día</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RESUMEN (Stats & Notes) -->
+      <section class="view-section" id="view-stats">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="stats-columns">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Consistencia últimos 30 días</h3>
+              <span class="muted">Por hábito</span>
+            </div>
+            <div class="consistency-list" id="consistencyList"></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Últimas notas y disparadores</h3>
+              <span class="muted">Bitácora</span>
+            </div>
+            <div class="notes-feed" id="notesFeed"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: CREATE / EDIT HABIT -->
+  <div class="modal-backdrop hidden" id="habitModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+      <div class="modal-header">
+        <h3 id="habitModalTitle">Nuevo hábito</h3>
+        <button class="icon-btn" id="closeHabitModal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="habitForm" class="modal-body">
+        <input type="hidden" id="habitIdInput" />
+        <div class="segmented-control" id="habitTypeToggle">
+          <button type="button" class="seg-btn active" data-type="good">Hábito bueno (Construir)</button>
+          <button type="button" class="seg-btn" data-type="bad">Mal hábito (Dejar)</button>
+        </div>
+
+        <div class="field">
+          <label for="habitNameInput">Nombre</label>
+          <input type="text" id="habitNameInput" required maxlength="42" placeholder="Ej: Bocetar 20 min / Sin gaseosa" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="habitCategoryInput">Categoría</label>
+            <select id="habitCategoryInput">
+              <option value="Diseño">Diseño</option>
+              <option value="Salud">Salud</option>
+              <option value="Mente">Mente</option>
+              <option value="Rutina">Rutina</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="habitGoalInput">Meta semanal (días)</label>
+            <input type="number" id="habitGoalInput" min="1" max="7" value="7" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="habitDescInput">Nota o propósito (opcional)</label>
+          <input type="text" id="habitDescInput" maxlength="90" placeholder="Por qué te importa sostenerlo" />
+        </div>
+
+        <div class="field">
+          <label>Color</label>
+          <div class="color-picker" id="colorPicker"></div>
+        </div>
+
+        <div class="field">
+          <label>Ícono</label>
+          <div class="icon-picker" id="iconPicker"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="ghost-btn" id="cancelHabitModal">Cancelar</button>
+          <button type="submit" class="primary-btn">Guardar hábito</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: HABIT DETAIL (Calendar + Notes + Stats) -->
+  <div class="modal-backdrop hidden" id="detailModalBackdrop">
+    <div class="modal modal-lg" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="detail-title-wrap">
+          <div class="habit-icon-box" id="detailIconBox"></div>
+          <div>
+            <div class="detail-badges">
+              <span class="type-tag" id="detailTypeTag">—</span>
+              <span class="cat-tag" id="detailCatTag">—</span>
+            </div>
+            <h3 id="detailName">—</h3>
+          </div>
+        </div>
+        <div class="detail-header-actions">
+          <button class="ghost-btn" id="detailEditBtn">Editar</button>
+          <button class="ghost-btn danger" id="detailDeleteBtn">Eliminar</button>
+          <button class="icon-btn" id="closeDetailModal" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body detail-body">
+        <p class="detail-desc" id="detailDesc"></p>
+
+        <div class="detail-stats-row" id="detailStatsRow"></div>
+
+        <div class="detail-calendar-section">
+          <div class="detail-cal-head">
+            <span id="detailCalMonth">—</span>
+            <div class="almanac-nav">
+              <button class="icon-btn sm" id="detailPrevMonth" aria-label="Mes anterior">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button class="icon-btn sm" id="detailNextMonth" aria-label="Mes siguiente">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="weekday-row sm">
+            <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+          </div>
+          <div class="detail-cal-grid" id="detailCalGrid"></div>
+          <p class="cal-hint" id="detailCalHint">Tocá cualquier día para alternar su estado.</p>
+        </div>
+
+        <div class="detail-note-section">
+          <label for="detailNoteInput" id="detailNoteLabel">Nota para hoy</label>
+          <div class="note-input-row">
+            <input type="text" id="detailNoteInput" maxlength="160" placeholder="Anotá qué funcionó o qué disparó el hábito..." />
+            <button class="primary-btn" id="saveDetailNoteBtn">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP / DATA -->
+  <div class="modal-backdrop hidden" id="backupModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Datos y respaldo local</h3>
+        <button class="icon-btn" id="closeBackupModal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body backup-body">
+        <p class="muted">Todo se guarda 100% offline en tu computadora. Podés exportar un archivo JSON para llevar tus hábitos a Android cuando mudemos la app.</p>
+        <div class="backup-actions">
+          <button class="primary-btn full-width" id="btnExportJson">Exportar respaldo (.json)</button>
+          <label class="ghost-btn full-width file-btn">
+            Importar respaldo (.json)
+            <input type="file" id="importJsonInput" accept=".json" hidden />
+          </label>
+          <button class="ghost-btn danger full-width" id="btnResetDemo">Borrar todos los datos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
