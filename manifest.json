@@ -1,9 +1,0 @@
-{
-  "name": "Kanso — Hábitos & Almanaque",
-  "short_name": "Kanso",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#050505",
-  "theme_color": "#050505",
-  "description": "Seguimiento minimalista de hábitos buenos y malos con grilla anual y almanaque."
-}
